@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#112340">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src ws:; style-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+  <link rel="stylesheet" href="phone.css">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="touch.png">
+  <title>法律课同传</title>
+  <script type="module" src="phone.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+      <span>法律课同传</span>
+      <span id="state" class="state" data-mode="idle" role="status">未连接</span>
+    </div>
+  </header>
+  <main>
+    <section id="pair" class="pair-panel" aria-labelledby="pair-title">
+      <h1 id="pair-title">在手机上听课</h1>
+      <p class="pair-note">让电脑和手机连接同一个 Wi-Fi。打开电脑端网页的「连接手机」查看地址和配对码。</p>
+      <form id="pair-form">
+        <label for="address">电脑地址</label>
+        <input id="address" placeholder="192.168.1.20:8777" inputmode="url" autocapitalize="off" autocomplete="off" spellcheck="false" required>
+        <label for="code">配对码</label>
+        <input id="code" placeholder="XXXXX-XXXXX-XXXXX-XXXXX" maxlength="23" autocomplete="off" autocapitalize="characters" spellcheck="false" required>
+        <button class="action" id="join" type="submit">连接并收听</button>
+        <p id="pair-error" class="notice" role="alert" hidden></p>
+      </form>
+    </section>
+    <div id="listen" hidden>
+      <section class="player" aria-labelledby="player-title">
+        <div class="player-head">
+          <div>
+            <p id="source" class="source">电脑端</p>
+            <h1 id="player-title">中文同传</h1>
+          </div>
+          <button id="leave" class="secondary" type="button">断开</button>
+        </div>
+        <div class="volume" id="volume-controls">
+          <label for="volume">译音音量</label>
+          <input id="volume" type="range" min="0" max="100" value="75">
+          <output id="volume-text" for="volume">75%</output>
+        </div>
+        <button id="resume" type="button" class="action" hidden>继续播放译音</button>
+        <p id="listen-notice" class="player-note" role="status">等电脑端开始同传</p>
+      </section>
+      <section class="transcript" aria-labelledby="transcript-title">
+        <div class="transcript-head">
+          <h2 id="transcript-title">课堂字幕</h2>
+          <div class="languages" aria-label="字幕语言">
+            <button aria-pressed="true" data-language="both" type="button">双语</button>
+            <button aria-pressed="false" data-language="zh" type="button">中文</button>
+            <button aria-pressed="false" data-language="en" type="button">英文</button>
+          </div>
+        </div>
+        <p id="empty" class="empty">课堂字幕会在这里陆续显示。</p>
+        <ol id="lines" class="lines" data-language="both"></ol>
+        <p id="partial-en" class="partial" lang="en" hidden></p>
+        <p id="partial-zh" class="partial" lang="zh-CN" hidden></p>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

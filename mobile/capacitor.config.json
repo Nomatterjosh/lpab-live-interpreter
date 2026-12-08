@@ -1,0 +1,9 @@
+{
+  "appId": "com.lpab.classinterp",
+  "appName": "法律课同传",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "http",
+    "cleartext": true
+  }
+}

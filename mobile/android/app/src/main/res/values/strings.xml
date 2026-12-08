@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">法律课同传</string>
+    <string name="title_activity_main">法律课同传</string>
+    <string name="package_name">com.lpab.classinterp</string>
+    <string name="custom_url_scheme">com.lpab.classinterp</string>
+</resources>

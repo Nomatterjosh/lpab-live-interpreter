@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="description" content="在浏览器收听法律课中文同传，并保存带时间戳的双语字幕。">
+  <title>法律课同传</title>
+  <link rel="stylesheet" href="/assets/style.css">
+  <link rel="stylesheet" href="/assets/caption-strip.css">
+  <script type="module" src="/assets/app.js"></script>
+  <script type="module" src="/assets/phone-ui.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+        <span>法律课同传</span>
+      </div>
+      <div class="topbar-actions">
+        <span class="connection" id="service-status"><i></i><span>正在检查本机服务</span></span>
+        <button type="button" class="button button-neutral" id="mobile-open">连接手机</button>
+        <button type="button" class="button button-neutral" id="history-open">历史记录</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <section class="console" aria-labelledby="console-title">
+      <div class="console-main">
+        <h1 id="console-title">实时语音同传</h1>
+        <p class="source-hint" id="source-hint">只接收桌面版 Zoom 播放的原声。</p>
+        <div class="console-pickers">
+          <fieldset class="source-picker" aria-label="输出模式">
+            <legend class="sr-only">输出模式</legend>
+            <label><input type="radio" name="output" value="voice" checked><span>语音同传</span></label>
+            <label><input type="radio" name="output" value="captions"><span>仅字幕</span></label>
+          </fieldset>
+          <fieldset class="source-picker" aria-label="课程音源">
+            <legend class="sr-only">课程音源</legend>
+            <label><input type="radio" name="source" value="zoom" checked><span>桌面 Zoom</span></label>
+            <label><input type="radio" name="source" value="tab"><span>浏览器标签页</span></label>
+          </fieldset>
+        </div>
+        <div class="session-controls">
+          <button class="button button-start" type="button" id="start"><span class="play-icon" aria-hidden="true"></span><span id="start-label">开始同传</span></button>
+          <button class="button button-ghost" type="button" id="sample">试听示例</button>
+          <button class="button button-stop" type="button" id="stop" hidden><span class="stop-icon" aria-hidden="true"></span><span id="stop-label">停止同传</span></button>
+        </div>
+      </div>
+      <div class="console-settings">
+        <div class="session-head">
+          <span class="session-state" id="session-state" data-phase="idle" role="status"><i></i><span>等待开始</span></span>
+          <time id="elapsed" class="elapsed">00:00</time>
+        </div>
+        <div class="meter-area">
+          <label for="input-level">输入电平</label>
+          <meter id="input-level" value="0" min="0" max="100" aria-label="原声输入电平"></meter>
+        </div>
+        <label class="volume-row" id="voice-volume" for="volume">
+          <span>中文音量</span>
+          <input type="range" id="volume" min="0" max="100" value="75">
+          <output id="volume-value" for="volume">75%</output>
+        </label>
+        <label class="checkbox-line" id="original-control">
+          <input type="checkbox" id="quiet-original" checked>
+          <span id="quiet-label">同传时调低 Zoom 原声</span>
+        </label>
+        <p id="caption-original" class="caption-original" hidden>播放课程原声 · 仅生成字幕</p>
+      </div>
+    </section>
+
+    <p class="session-message" id="session-message" role="status" hidden></p>
+
+    <section id="caption-view" class="caption-view" aria-labelledby="caption-view-title" hidden>
+      <div class="caption-controls">
+        <h2 id="caption-view-title">字幕设置</h2>
+        <div class="caption-actions">
+          <fieldset class="caption-languages" aria-label="字幕语言">
+            <legend class="sr-only">字幕语言</legend>
+            <button type="button" data-caption-language="both" aria-pressed="true">中英双语</button>
+            <button type="button" data-caption-language="zh" aria-pressed="false">仅中文</button>
+            <button type="button" data-caption-language="en" aria-pressed="false">仅英文</button>
+          </fieldset>
+          <label class="caption-scale" for="caption-scale">
+            <span>字号</span>
+            <input id="caption-scale" type="range" min="80" max="150" step="5" value="100">
+            <output id="caption-scale-value" for="caption-scale">100%</output>
+          </label>
+          <button type="button" class="button button-neutral" id="caption-dock" aria-pressed="false">底部字幕条</button>
+          <button type="button" class="button button-neutral" id="caption-window">弹出小窗</button>
+        </div>
+      </div>
+      <p id="caption-mode-hint" class="caption-mode-hint" role="status" hidden>本场正在英文转写。结束后可以改选中文或双语。</p>
+      <p id="caption-view-error" class="caption-mode-hint caption-view-error" role="alert" hidden></p>
+      <section id="caption-strip" aria-label="字幕预览"></section>
+    </section>
+
+    <section class="transcript" aria-labelledby="transcript-title">
+      <div class="section-head">
+        <div>
+          <h2 id="transcript-title">课堂字幕</h2>
+          <p id="record-status">同传记录自动保存到本机</p>
+        </div>
+        <div class="transcript-actions">
+          <label class="checkbox-line checkbox-light"><input type="checkbox" id="autoscroll" checked>自动滚动</label>
+          <a class="button button-neutral button-download" id="download" download aria-disabled="true">下载本次 CSV</a>
+        </div>
+      </div>
+      <div class="caption-grid" id="caption-grid">
+        <article class="caption-card" id="transcript-en" aria-labelledby="english-title">
+          <header class="caption-header">
+            <span class="language" aria-hidden="true">EN</span><h3 id="english-title">英文原文</h3>
+            <span class="count" id="count-en">0 条</span>
+          </header>
+          <div class="caption-feed" id="feed-en" tabindex="0" role="region" aria-label="英文原文列表">
+            <p class="empty-caption" id="empty-en">英文原文会在这里陆续显示。</p>
+            <ol class="caption-list" id="lines-en"></ol>
+            <p class="partial-caption" id="partial-en" lang="en" hidden></p>
+          </div>
+        </article>
+        <article class="caption-card caption-chinese" id="transcript-zh" aria-labelledby="chinese-title">
+          <header class="caption-header">
+            <span class="language" aria-hidden="true">中</span><h3 id="chinese-title">中文译文</h3>
+            <span class="count" id="count-zh">0 条</span>
+          </header>
+          <div class="caption-feed" id="feed-zh" tabindex="0" role="region" aria-label="中文译文列表">
+            <p class="empty-caption" id="empty-zh">中文译文会在这里陆续显示。</p>
+            <ol class="caption-list" id="lines-zh"></ol>
+            <p class="partial-caption" id="partial-zh" hidden></p>
+          </div>
+        </article>
+      </div>
+    </section>
+    <footer class="workspace-footer">本机工作台 · 音频由豆包同传处理 · 法律术语表已启用</footer>
+  </main>
+
+  <dialog id="history-dialog" class="history-dialog" aria-labelledby="history-title">
+    <div class="dialog-head">
+      <div><h2 id="history-title">历史记录</h2><p>保存于本机「字幕记录」文件夹</p></div>
+      <form method="dialog"><button class="button button-neutral" value="close">关闭</button></form>
+    </div>
+    <p id="history-message" role="status"></p>
+    <ul class="history-list" id="history-list"></ul>
+  </dialog>
+  <dialog id="mobile-dialog" class="history-dialog mobile-dialog" aria-labelledby="mobile-title">
+    <div class="dialog-head">
+      <div><h2 id="mobile-title">连接手机</h2><p>电脑收音，手机查看课堂字幕或收听中文译音。</p></div>
+      <form method="dialog"><button class="button button-neutral" value="close">关闭</button></form>
+    </div>
+    <p class="mobile-help">让电脑和手机连上同一个 Wi-Fi。开启后，在手机 App 输入电脑地址和配对码。</p>
+    <button id="mobile-toggle" class="button button-neutral" type="button" disabled>开启手机连接</button>
+    <p id="mobile-error" class="mobile-error" role="status" hidden></p>
+    <div id="mobile-details" class="mobile-details" hidden>
+      <div class="mobile-credentials">
+        <dl>
+          <dt>电脑地址</dt><dd id="mobile-address"></dd>
+          <dt>配对码</dt><dd id="mobile-code"></dd>
+          <dt>已连接手机</dt><dd id="mobile-count" aria-live="polite">0 台</dd>
+        </dl>
+        <p>点「关闭手机连接」会断开所有手机，重新开启会生成新配对码。</p>
+      </div>
+      <figure class="mobile-qr">
+        <img id="mobile-qr" alt="用 iPhone 相机扫码打开网页收听版" width="128" height="128">
+        <figcaption>扫码在手机浏览器收听</figcaption>
+      </figure>
+    </div>
+  </dialog>
+</body>
+</html>
